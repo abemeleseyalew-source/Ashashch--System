@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — Ashashach</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .strength-bar { display:flex; gap:4px; margin-top:6px; }
+    .strength-bar span { flex:1; height:4px; border-radius:4px; background:var(--border); transition:background .3s; }
+    .strength-label { font-size:.75rem; margin-top:4px; font-weight:600; }
+    .req { color:var(--danger); }
+  </style>
+</head>
+<body class="auth-page">
+
+<div class="auth-card wide">
+  <div class="auth-logo"> Ashashach</div>
+  <p class="auth-sub">Create your account to start trading land</p>
+  <h2>Create Account</h2>
+
+  <form id="regForm" action="api/register_process.php" method="POST" novalidate>
+
+    <!-- Row 1: Full Name + Phone -->
+    <div class="form-row">
+      <div class="form-group">
+        <label for="name">Full Name <span class="req">*</span></label>
+        <input type="text" id="name" name="name" class="form-control"
+               placeholder="e.g. Abebe Balcha" autocomplete="name">
+        <p class="form-error" id="nameErr">Enter first and last name using letters only (no numbers)</p>
+      </div>
+      <div class="form-group">
+        <label for="phone">Phone Number <span class="req">*</span></label>
+        <input type="tel" id="phone" name="phone" class="form-control"
+               placeholder="+251 9X XXX XXXX" autocomplete="tel">
+        <p class="form-error" id="phoneErr">Use Ethiopian format: +2519XXXXXXXX or 09XXXXXXXX</p>
+      </div>
+    </div>
+
+    <!-- Email -->
+    <div class="form-group">
+      <label for="email">Email Address <span class="req">*</span></label>
+      <input type="text" id="email" name="email" class="form-control"
+             placeholder="name@example.com" autocomplete="email">
+      <p class="form-error" id="emailErr">Enter a valid email address (e.g. user@domain.com)</p>
+    </div>
+
+    <!-- Row 2: Region + Role -->
+    <div class="form-row">
+      <div class="form-group">
+        <label for="region">Region <span class="req">*</span></label>
+        <select id="region" name="region" class="form-control form-select">
+          <option value="" disabled selected>Select region...</option>
+          <option value="Addis Ababa">Addis Ababa</option>
+          <option value="Afar">Afar</option>
+          <option value="Amhara">Amhara</option>
+          <option value="Benishangul-Gumuz">Benishangul-Gumuz</option>
+          <option value="Dire Dawa">Dire Dawa</option>
+          <option value="Gambela">Gambela</option>
+          <option value="Harari">Harari</option>
+          <option value="Oromia">Oromia</option>
+          <option value="Sidama">Sidama</option>
+          <option value="Somali">Somali</option>
+          <option value="South Ethiopia">South Ethiopia</option>
+          <option value="Southwest Ethiopia">Southwest Ethiopia</option>
+          <option value="Tigray">Tigray</option>
+          <option value="Other">Other</option>
+        </select>
+        <p class="form-error" id="regionErr">Please select your region</p>
+      </div>
+      <div class="form-group">
+        <label for="role">Register as <span class="req">*</span></label>
+        <select id="role" name="role" class="form-control form-select">
+          <option value="" disabled selected>Select role...</option>
+          <option value="buyer">🏠 Buyer — I want to buy land</option>
+          <option value="seller">📋 Seller — I want to sell land</option>
+        </select>
+        <p class="form-error" id="roleErr">Please select your role</p>
+      </div>
+    </div>
+
+    <!-- Password -->
+    <div class="form-row">
+      <div class="form-group">
+        <label for="regPass">Password <span class="req">*</span></label>
+        <div class="pass-wrap">
+          <input type="password" id="regPass" name="password" class="form-control"
+                 placeholder="Min 8 chars" autocomplete="new-password">
+          <button type="button" class="pass-toggle" aria-label="Toggle password">👁</button>
+        </div>
+        <div class="strength-bar">
+          <span id="s1"></span><span id="s2"></span><span id="s3"></span><span id="s4"></span>
+        </div>
+        <p class="strength-label" id="strengthLabel"></p>
+        <p class="form-error" id="passErr">Min 8 chars — use any letters or numbers</p>
+      </div>
+      <div class="form-group">
+        <label for="confPass">Confirm Password <span class="req">*</span></label>
+        <div class="pass-wrap">
+          <input type="password" id="confPass" name="confirm_password" class="form-control"
+                 placeholder="Repeat password" autocomplete="new-password">
+          <button type="button" class="pass-toggle" aria-label="Toggle confirm">👁</button>
+        </div>
+        <p class="form-error" id="confErr">Passwords do not match</p>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-green btn-block">Create Account</button>
+  </form>
+
+  <div class="auth-footer">
+    Already have an account? <a href="login.html">Login here</a><br>
+    <a href="index.php" style="color:var(--muted);margin-top:8px;display:inline-block">← Back to Home</a>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+(function () {
+  function show(el) { el.classList.add('show'); }
+  function hide(el) { el.classList.remove('show'); }
+  function val(id)  { return document.getElementById(id).value.trim(); }
+
+  const RE_EMAIL = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
+  const RE_PHONE = /^(\+2519\d{8}|\+2517\d{8}|09\d{8}|07\d{8})$/;
+
+  /* ---- Password strength ---- */
+  const passInput     = document.getElementById('regPass');
+  const bars          = ['s1','s2','s3','s4'].map(id => document.getElementById(id));
+  const strengthLabel = document.getElementById('strengthLabel');
+  const colors = ['#e53935','#f59e0b','#27ae60','#1a7a3c'];
+  const labels = ['Weak','Fair','Good','Strong'];
+
+  function scorePassword(p) {
+    let s = 0;
+    if (p.length >= 8)        s++;
+    if (/[A-Z]/.test(p))      s++;
+    if (/[0-9]/.test(p))      s++;
+    if (/[^A-Za-z0-9]/.test(p)) s++;
+    return s;
+  }
+
+  passInput.addEventListener('input', () => {
+    const p = passInput.value, score = p.length ? scorePassword(p) : 0;
+    bars.forEach((b, i) => b.style.background = i < score ? colors[score - 1] : '');
+    strengthLabel.textContent = p.length ? labels[score - 1] : '';
+    strengthLabel.style.color = p.length ? colors[score - 1] : '';
+  });
+
+  /* ---- Real-time blur validation ---- */
+  document.getElementById('name').addEventListener('blur', () => {
+    const n = val('name');
+    const ok = n.split(/\s+/).filter(Boolean).length >= 2 && /^[a-zA-Z\s]+$/.test(n);
+    ok ? hide(document.getElementById('nameErr')) : show(document.getElementById('nameErr'));
+  });
+
+  document.getElementById('email').addEventListener('blur', () => {
+    RE_EMAIL.test(val('email'))
+      ? hide(document.getElementById('emailErr'))
+      : show(document.getElementById('emailErr'));
+  });
+
+  document.getElementById('phone').addEventListener('blur', () => {
+    RE_PHONE.test(val('phone').replace(/\s+/g, ''))
+      ? hide(document.getElementById('phoneErr'))
+      : show(document.getElementById('phoneErr'));
+  });
+
+  document.getElementById('confPass').addEventListener('input', () => {
+    passInput.value === document.getElementById('confPass').value
+      ? hide(document.getElementById('confErr'))
+      : show(document.getElementById('confErr'));
+  });
+
+  /* ---- Submit validation ---- */
+  document.getElementById('regForm').addEventListener('submit', function (e) {
+    let ok = true;
+
+    const nameOk = val('name').split(/\s+/).filter(Boolean).length >= 2 && /^[a-zA-Z\s]+$/.test(val('name'));
+    nameOk ? hide(document.getElementById('nameErr')) : (show(document.getElementById('nameErr')), ok = false);
+
+    RE_EMAIL.test(val('email'))
+      ? hide(document.getElementById('emailErr'))
+      : (show(document.getElementById('emailErr')), ok = false);
+
+    RE_PHONE.test(val('phone').replace(/\s+/g, ''))
+      ? hide(document.getElementById('phoneErr'))
+      : (show(document.getElementById('phoneErr')), ok = false);
+
+    val('region')
+      ? hide(document.getElementById('regionErr'))
+      : (show(document.getElementById('regionErr')), ok = false);
+
+    val('role')
+      ? hide(document.getElementById('roleErr'))
+      : (show(document.getElementById('roleErr')), ok = false);
+
+    const pass = passInput.value;
+    (pass.length >= 8)
+      ? hide(document.getElementById('passErr'))
+      : (show(document.getElementById('passErr')), ok = false);
+
+    pass === document.getElementById('confPass').value
+      ? hide(document.getElementById('confErr'))
+      : (show(document.getElementById('confErr')), ok = false);
+
+    if (!ok) {
+      e.preventDefault();
+      document.querySelector('.form-error.show')?.scrollIntoView({ behavior:'smooth', block:'center' });
+    }
+  });
+})();
+</script>
+</body>
+</html>
