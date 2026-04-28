@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Ashashach</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .req { color: var(--danger); }
+  </style>
+</head>
+<body class="auth-page">
+
+<div class="auth-card">
+  <div class="auth-logo"> Ashashach</div>
+  <p class="auth-sub">Login to manage your land listings</p>
+  <h2>Welcome Back</h2>
+
+  <form id="loginForm" action="api/login_process.php" method="POST" novalidate>
+
+    <div class="form-group">
+      <label for="email">Email Address <span class="req"></span></label>
+      <input type="text" id="email" name="email" class="form-control"
+             placeholder="name@example.com" autocomplete="email">
+      <p class="form-error" id="emailErr">Enter a valid email address</p>
+    </div>
+
+    <div class="form-group">
+      <label for="loginPass">Password <span class="req"></span></label>
+      <div class="pass-wrap">
+        <input type="password" id="loginPass" name="password" class="form-control"
+               placeholder="Enter your password" autocomplete="current-password">
+        <button type="button" class="pass-toggle" aria-label="Toggle password">👁</button>
+      </div>
+      <p class="form-error" id="passErr">Password is required</p>
+    </div>
+
+    <button type="submit" class="btn btn-green btn-block" style="margin-top:8px">Login</button>
+
+    <div style="text-align:right;margin-top:10px">
+      <a href="forgot_password.php" style="font-size:.83rem;color:var(--muted)">&#128274; Forgot Password?</a>
+    </div>
+  </form>
+
+  <div class="auth-footer">
+    Don't have an account? <a href="register.html">Register here</a><br>
+    <a href="index.php" style="color:var(--muted);margin-top:8px;display:inline-block">&#8592; Back to Home</a>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+(function () {
+  const RE_EMAIL = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
+
+  function show(el) { el.classList.add('show'); }
+  function hide(el) { el.classList.remove('show'); }
+
+  const emailInput = document.getElementById('email');
+  const passInput  = document.getElementById('loginPass');
+  const emailErr   = document.getElementById('emailErr');
+  const passErr    = document.getElementById('passErr');
+
+  emailInput.addEventListener('blur', () => {
+    RE_EMAIL.test(emailInput.value.trim()) ? hide(emailErr) : show(emailErr);
+  });
+
+  passInput.addEventListener('blur', () => {
+    passInput.value.trim() ? hide(passErr) : show(passErr);
+  });
+
+  document.getElementById('loginForm').addEventListener('submit', function (e) {
+    let ok = true;
+
+    if (!RE_EMAIL.test(emailInput.value.trim())) { show(emailErr); ok = false; }
+    else hide(emailErr);
+
+    if (!passInput.value.trim()) { show(passErr); ok = false; }
+    else hide(passErr);
+
+    if (!ok) {
+      e.preventDefault();
+      document.querySelector('.form-error.show')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+})();
+</script>
+</body>
+</html>
